@@ -57,6 +57,76 @@ luci.realm(
 
 luci.logdog(gs_bucket = "chromium-luci-logdog")
 
+# Temporary CIPD realms smoketest configs (will be replaced after verification).
+luci.binding(
+    realm = "@root",
+    roles = "role/cipd.instanceTagWriter",
+    users = ["corpagent-eng-iannucci@google.com"],
+)
+
+luci.realm(
+    name = "smoketest-knockout",
+)
+
+luci.cipd_prefix(
+    prefix = "testing/realms_smoketest/s2_preconfig",
+    bindings = [
+        luci.binding(
+            roles = "role/cipd.legacyReader",
+            groups = ["all"],
+        ),
+        luci.binding(
+            roles = "role/cipd.legacyWriter",
+            users = ["corpagent-eng-iannucci@google.com"],
+        ),
+    ],
+)
+
+luci.cipd_prefix(
+    prefix = "testing/realms_smoketest/s3_switch_cfg",
+    bindings = [
+        luci.binding(
+            roles = "role/cipd.legacyReader",
+            users = ["viperphish@gmail.com"],
+        ),
+    ],
+)
+
+luci.cipd_prefix(
+    prefix = "testing/realms_smoketest/s5_no_fallback",
+    bindings = [
+        luci.binding(
+            roles = "role/cipd.packageUser",
+            users = [
+                "corpagent-eng-iannucci@google.com",
+                "viperphish@gmail.com",
+            ],
+        ),
+    ],
+)
+
+luci.cipd_prefix(
+    prefix = "testing/realms_smoketest/s5_no_fallback/knockout",
+    realm = "smoketest-knockout",
+)
+
+luci.cipd_prefix(
+    prefix = "testing/realms_smoketest/s6_masked",
+    bindings = [
+        luci.binding(
+            roles = "role/cipd.packageAnalyzer",
+            groups = ["all"],
+        ),
+        luci.binding(
+            roles = "role/cipd.legacyWriter",
+            users = [
+                "corpagent-eng-iannucci@google.com",
+                "viperphish@gmail.com",
+            ],
+        ),
+    ],
+)
+
 # This hack is needed because we actually still use prod LUCI Config for this
 # project and it looks at `realms.cfg` (not `realms-dev.cfg` which we generate
 # for all other -dev services).
